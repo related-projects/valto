@@ -13,6 +13,8 @@
 import { useCallback, useState } from 'react';
 import { container } from '../core/di/container';
 import { shareCSV, shareMonthlyPDF } from '../data/services/export/TransactionExportService';
+import { loadSettings } from '../data/services/settingsService';
+import { periodBounds, toPeriodKey, toPeriodStartDay } from '../domain/period';
 
 export function useExport() {
     const [loading, setLoading] = useState(false);
@@ -38,8 +40,14 @@ export function useExport() {
     const exportMonthlyPDF = useCallback(async (year: number, month: number) => {
         setLoading(true);
         try {
-            const startDate = new Date(year, month - 1, 1);
-            const endDate = new Date(year, month, 0, 23, 59, 59, 999); // Last moment of month
+            // First and last moment of the period, local time (src/domain/period),
+            // for the stored month start day - the one shareMonthlyPDF names the
+            // report and its file with (C20).
+            const startDay = toPeriodStartDay((await loadSettings()).monthStartDay);
+            const { start: startDate, end: endDate } = periodBounds(
+                toPeriodKey({ year, month }),
+                startDay,
+            );
 
             const [transactions, wallets, categories] = await Promise.all([
                 transactionRepo.getByDateRange(startDate, endDate),

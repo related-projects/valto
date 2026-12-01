@@ -26,7 +26,6 @@ import {
     type AppSettings,
     type DateFormatPreference,
     type DecimalSeparator,
-    type FirstDayOfWeek,
     loadSettings,
     selectAndLockCurrency,
     type ThemePreference,
@@ -35,9 +34,11 @@ import {
 import { type CurrencyDefinition, getCurrencyByCode } from '../domain/constants/currencies';
 import { getLanguageByCode, type LanguageDefinition } from '../domain/constants/languages';
 import { DEFAULT_NUMBER_FORMAT, NUMBER_FORMAT_PROFILES } from '../domain/constants/numberFormats';
+import { currentPeriodKey, toPeriodStartDay } from '../domain/period';
 import { useTheme } from '../theme/theme';
 import { errorKind } from '../utils/errorKind';
 import { type NotificationPermissionStatus, shouldShowBlockedNotice } from '../utils/notificationPermission';
+import { formatPeriodLabel } from '../utils/periodLabel';
 
 /** Minimal shape of the i18next `t` this file uses. */
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -119,7 +120,8 @@ export interface UseSettingsResult {
     createBackup: () => Promise<void>;
     restoreBackup: () => void;
     resetAllData: () => void;
-    changeTheme: () => void;
+    /** Store the theme picked in the theme picker and apply it (C43). */
+    changeTheme: (theme: ThemePreference) => Promise<void>;
     handleCurrencySelect: (currency: CurrencyDefinition) => Promise<void>;
     handleLanguageSelect: (language: LanguageDefinition) => Promise<void>;
     toggleNotifications: () => void;
@@ -128,8 +130,10 @@ export interface UseSettingsResult {
     openNotificationSettings: () => void;
     resetCurrency: () => void;
     cancelCurrencyReset: () => void;
-    changeDateFormat: () => void;
-    changeFirstDayOfWeek: () => void;
+    /** Store the date format picked in the date-format picker and emit 'settings' (C43). */
+    changeDateFormat: (format: DateFormatPreference) => Promise<void>;
+    /** Ask to confirm, then store the month start day and emit 'settings' (C20). */
+    changeMonthStartDay: (day: number) => void;
     changeDecimalSeparator: () => void;
     loading: boolean;
 }
@@ -359,25 +363,14 @@ export function useSettings(): UseSettingsResult {
     }, [setThemePreference, t]);
 
     // ── Theme ─────────────────────────────────────────────────────────
-    const changeTheme = useCallback(() => {
-        const options: ThemePreference[] = ['system', 'light', 'dark'];
-
-        Alert.alert(
-            t('alerts.chooseTheme'),
-            undefined,
-            [
-                ...options.map(opt => ({
-                    text: t(`settings.theme${opt.charAt(0).toUpperCase() + opt.slice(1)}`) + (settings.theme === opt ? ' ✓' : ''),
-                    onPress: async () => {
-                        const updated = await updateSetting('theme', opt);
-                        setSettings(updated);
-                        setThemePreference(opt);
-                    },
-                })),
-                { text: t('alerts.cancel'), style: 'cancel' },
-            ],
-        );
-    }, [settings.theme, setThemePreference, t]);
+    // The choice comes from the theme picker on the Settings screen. It was an
+    // Alert of three options plus Cancel, and Android draws at most three
+    // Alert buttons, so Cancel was lost (REGISTRE C43, pass 101b item 1).
+    const changeTheme = useCallback(async (theme: ThemePreference) => {
+        const updated = await updateSetting('theme', theme);
+        setSettings(updated);
+        setThemePreference(theme);
+    }, [setThemePreference]);
 
     // ── Currency ──────────────────────────────────────────────────────
     const handleCurrencySelect = useCallback(async (selected: CurrencyDefinition) => {
@@ -530,46 +523,64 @@ export function useSettings(): UseSettingsResult {
     );
 
     // ── Date Format ───────────────────────────────────────────────────
-    const changeDateFormat = useCallback(() => {
-        const options: DateFormatPreference[] = ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'];
+    // The choice comes from the date-format picker on the Settings screen, for
+    // the same reason as the theme (REGISTRE C43, pass 101b item 1).
+    const changeDateFormat = useCallback(async (format: DateFormatPreference) => {
+        const updated = await updateSetting('dateFormat', format);
+        setSettings(updated);
+        dataEvents.emit('settings');
+    }, []);
+
+    // --- Month Start Day ---------------------------------------------
+    // REGISTRE C20. The current day changes nothing and asks nothing. Any other
+    // day regroups every period, so it is confirmed first; Continue stores it
+    // and emits 'settings', which the period hooks re-read (useMonthStartDay).
+    // Budgets keep their stored month key.
+    //
+    // Budgets are never carried from one period to the next: the user creates
+    // each one for one key (AddBudgetModal -> useBudgets.createBudget ->
+    // BudgetRepository.create), and a period shows the budgets stored under its
+    // key only. So when the change moves the key of the current period, the
+    // budgets the user sees now leave the current period, and the confirmation
+    // says where (Owner decision 19/11, option A: warn, no copy). Keys are
+    // 'YYYY-MM' and compare as strings, as the closed-period gate does.
+    const changeMonthStartDay = useCallback((day: number) => {
+        const oldDay = toPeriodStartDay(settings.monthStartDay);
+        if (day === oldDay) return;
+
+        const parts = [t('settings.monthStartDayConfirm', { day })];
+
+        const oldKey = currentPeriodKey(oldDay);
+        const newKey = currentPeriodKey(day);
+        if (newKey !== oldKey) {
+            const period = formatPeriodLabel(oldKey, oldDay, t);
+            parts.push(newKey > oldKey
+                ? t('settings.monthStartDayBudgetsPrevious', { period })
+                : t('settings.monthStartDayBudgetsNext', { period }));
+        }
+
+        // 29-31 clamp to the last day of a shorter month: said here, before it applies.
+        if (day >= 29) {
+            parts.push(t('settings.monthStartDayShortMonths'));
+        }
+        const message = parts.join('\n\n');
 
         Alert.alert(
-            t('settings.dateFormat'),
-            undefined,
+            t('settings.monthStartDay'),
+            message,
             [
-                ...options.map(opt => ({
-                    text: opt + (settings.dateFormat === opt ? ' ✓' : ''),
+                { text: t('alerts.cancel'), style: 'cancel' },
+                {
+                    text: t('alerts.continue'),
                     onPress: async () => {
-                        const updated = await updateSetting('dateFormat', opt);
+                        const updated = await updateSetting('monthStartDay', day);
                         setSettings(updated);
                         dataEvents.emit('settings');
                     },
-                })),
-                { text: t('alerts.cancel'), style: 'cancel' },
+                },
             ],
         );
-    }, [settings.dateFormat, t]);
-
-    // ── First Day of Week ─────────────────────────────────────────────
-    const changeFirstDayOfWeek = useCallback(() => {
-        const options: FirstDayOfWeek[] = ['monday', 'sunday'];
-
-        Alert.alert(
-            t('settings.firstDayOfWeek'),
-            undefined,
-            [
-                ...options.map(opt => ({
-                    text: t(`settings.${opt}`) + (settings.firstDayOfWeek === opt ? ' ✓' : ''),
-                    onPress: async () => {
-                        const updated = await updateSetting('firstDayOfWeek', opt);
-                        setSettings(updated);
-                        dataEvents.emit('settings');
-                    },
-                })),
-                { text: t('alerts.cancel'), style: 'cancel' },
-            ],
-        );
-    }, [settings.firstDayOfWeek, t]);
+    }, [settings.monthStartDay, t]);
 
     // ── Decimal Separator ─────────────────────────────────────────────
     const changeDecimalSeparator = useCallback(() => {
@@ -610,7 +621,7 @@ export function useSettings(): UseSettingsResult {
         resetCurrency,
         cancelCurrencyReset,
         changeDateFormat,
-        changeFirstDayOfWeek,
+        changeMonthStartDay,
         changeDecimalSeparator,
         loading,
     };

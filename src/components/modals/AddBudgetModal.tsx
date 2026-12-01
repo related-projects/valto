@@ -19,12 +19,13 @@ import {
   Budget,
   Category,
   CreateBudgetDTO,
-  getCurrentMonth,
   UpdateBudgetDTO,
 } from "../../domain/entities";
+import { currentPeriodKey } from "../../domain/period";
 import { BudgetMonthClosedError } from "../../domain/useCases/errors";
 import { useCategories } from "../../hooks/useCategories";
 import { useFormatting } from "../../hooks/useFormatting";
+import { useMonthStartDay } from "../../hooks/useMonthStartDay";
 import { amountRefusalMessage } from "../../utils/amountRefusalMessage";
 import { radius } from "../../theme/radius";
 import { spacing } from "../../theme/spacing";
@@ -62,6 +63,7 @@ export const AddBudgetModal: React.FC<AddBudgetModalProps> = ({
   const { t } = useTranslation();
   const { expenseCategories } = useCategories();
   const { parseAmountToCentsResult, centsToMajor, amountPlaceholder, maxEntryAmount, decimals } = useFormatting();
+  const monthStartDay = useMonthStartDay();
 
   // Form state
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
@@ -146,7 +148,8 @@ export const AddBudgetModal: React.FC<AddBudgetModalProps> = ({
       setSaving(true);
       await onCreateBudget({
         categoryId: selectedCategoryId,
-        month: getCurrentMonth(),
+        // The current period of the user's month start day (C20).
+        month: currentPeriodKey(monthStartDay),
         limitAmount: amountNum,
       });
       resetForm();
@@ -171,6 +174,7 @@ export const AddBudgetModal: React.FC<AddBudgetModalProps> = ({
     return (
       <TouchableOpacity
         key={category.id}
+        testID={`add_budget_category_${category.id}`}
         style={[
           styles.categoryItem,
           {
@@ -306,6 +310,7 @@ export const AddBudgetModal: React.FC<AddBudgetModalProps> = ({
                     value={limitAmount}
                     onChangeText={setLimitAmount}
                     autoFocus
+                    testID="add_budget_amount_input"
                   />
                 </View>
               </View>

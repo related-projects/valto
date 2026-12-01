@@ -165,6 +165,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         const renderFlatItem = ({ item }: ListRenderItemInfo<Transaction>) => (
             <TouchableOpacity
                 onPress={() => router.push(`/transaction/${item.id}`)}
+                testID={`transaction_list_row_${item.id}`}
                 style={[
                     styles.transactionItem,
                     {
@@ -217,8 +218,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
     const renderSectionedItem = ({ item }: ListRenderItemInfo<ListItem>) => {
         if (item.type === 'header') {
+            // The theme's background token: '#f7f8f7' in the light theme, as the
+            // fixed colour was, and the dark background in the dark theme (C44).
             return (
-                <View style={{ backgroundColor: '#f7f8f7', paddingVertical: 12, paddingHorizontal: 20 }}>
+                <View style={{ backgroundColor: colors.background, paddingVertical: 12, paddingHorizontal: 20 }}>
                     <Text
                         style={{
                             color: colors.mutedForeground,
@@ -239,6 +242,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         return (
             <TouchableOpacity
                 onPress={() => router.push(`/transaction/${transaction.id}`)}
+                testID={`transaction_list_row_${transaction.id}`}
                 style={[
                     styles.transactionItem,
                     {
@@ -279,6 +283,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
             maxToRenderPerBatch={15}
             windowSize={7}
             scrollEnabled={false}
+            keyboardShouldPersistTaps="handled"
             onEndReached={onEndReached}
             onEndReachedThreshold={0.3}
             ListFooterComponent={renderFooter}

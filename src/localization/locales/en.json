@@ -114,6 +114,10 @@
     "title": "Transactions",
     "add": "Add",
     "searchPlaceholder": "Search transactions...",
+    "transferNote": {
+      "to": "Transfer to",
+      "from": "Transfer from"
+    },
     "filterAll": "All",
     "filterIncome": "Income",
     "filterExpense": "Expense",
@@ -338,7 +342,12 @@
       {
         "id": "set-budget",
         "question": "How do budgets work?",
-        "answer": "Budgets are set per category per month. Go to the Dashboard tab and tap \"Create a budget\" in the Monthly Budget section. You'll see a progress bar showing how much of each budget you've used."
+        "answer": "Budgets are set per category per month. The month starts on the day chosen in Settings > Month starts on. Go to the Dashboard tab and tap \"Create a budget\" in the Monthly Budget section. You'll see a progress bar showing how much of each budget you've used."
+      },
+      {
+        "id": "month-start",
+        "question": "How do I make my month start on my payday?",
+        "answer": "Go to Settings > Month starts on, and choose the earliest day your salary can arrive. For example, if your salary arrives between the 20th and the 8th of the next month, choose day 20: each month then runs from the 20th to the 19th, and the dashboard, budgets and reports follow it. The dates of your transactions and recurring rules do not change; only the month they are counted in does."
       },
       {
         "id": "backup-data",
@@ -390,6 +399,7 @@
       "appSettings": "App Settings",
       "dataManagement": "Data Management",
       "regional": "Regional",
+      "budget": "Budget",
       "support": "Support"
     },
     "currency": "Currency",
@@ -417,10 +427,14 @@
     "helpFaq": "Help & FAQ",
     "aboutValto": "About Valto",
     "dateFormat": "Date Format",
-    "firstDayOfWeek": "First Day of Week",
     "decimalSeparator": "Decimal Separator",
-    "monday": "Monday",
-    "sunday": "Sunday",
+    "monthStartDay": "Month starts on",
+    "monthStartDayValue": "Day {{day}}",
+    "monthStartDayHelper": "Choose the earliest day your salary can arrive. The dashboard, budgets and reports follow this day.",
+    "monthStartDayShortMonths": "In shorter months, your month starts on the last day.",
+    "monthStartDayConfirm": "Your months will be regrouped from day {{day}}. Budgets keep their month.",
+    "monthStartDayBudgetsPrevious": "Your budgets for {{period}} stay in the previous period. Create budgets for the new period.",
+    "monthStartDayBudgetsNext": "Your budgets for {{period}} move to the next period. Check the budgets of the current period.",
     "dot": "Dot (1,000.00)",
     "comma": "Comma (1.000,00)",
     "space": "Space (1\u00a0000,00)"
@@ -506,7 +520,9 @@
     "back": "Back",
     "somethingWentWrong": "Something went wrong",
     "fatalError": "The app encountered an unexpected error. You can try reloading to continue.",
-    "reloadApp": "Reload App"
+    "reloadApp": "Reload App",
+    "percentOver": "over {{limit}}",
+    "percentBelow": "below {{limit}}"
   },
   "recurring": {
     "title": "Recurring Transactions",
@@ -728,5 +744,24 @@
     "cancel": "Cancel",
     "resetFailedTitle": "Reset failed",
     "resetFailedMessage": "Could not reset the data. Please try again."
+  },
+  "period": {
+    "shortMonths": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "dayMonth": "{{day}} {{month}}",
+    "range": "{{start}} - {{end}} {{year}}",
+    "rangeAcrossYears": "{{start}} {{startYear}} - {{end}} {{endYear}}"
   }
 }

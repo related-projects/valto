@@ -14,7 +14,11 @@ import {
     createWallet as createWalletUC,
     deleteWallet as deleteWalletUC,
     transferFunds as transferFundsUC,
+    type TransferFundsInput,
 } from '../domain/useCases';
+
+/** What a transfer may carry besides its wallets and amount (REGISTRE V-129). */
+type TransferOptions = Pick<TransferFundsInput, 'date' | 'note'>;
 
 interface UseWalletsResult {
     wallets: Wallet[];
@@ -26,7 +30,7 @@ interface UseWalletsResult {
     createWallet: (dto: import('../domain/entities').CreateWalletDTO) => Promise<Wallet>;
     updateWallet: (dto: UpdateWalletDTO) => Promise<Wallet>;
     deleteWallet: (id: string) => Promise<void>;
-    transferBetweenWallets: (fromId: string, toId: string, amount: number) => Promise<void>;
+    transferBetweenWallets: (fromId: string, toId: string, amount: number, options?: TransferOptions) => Promise<void>;
     hasTransactions: (walletId: string) => Promise<boolean>;
 }
 
@@ -130,7 +134,12 @@ export function useWallets(): UseWalletsResult {
     }, [walletRepo, loadWallets]);
 
     /**
-     * Check if wallet has any transactions
+     * Check if wallet has any transactions.
+     *
+     * A lookup that fails answers true: "may have transactions". The delete
+     * dialog is chosen from this answer, and false would tell the user the
+     * wallet has none when nobody knows (pass 101, neighbour a, Owner decisions
+     * 24/11, decision 2); true gives the cautious "Delete Anyway" warning.
      */
     const hasTransactions = useCallback(async (walletId: string): Promise<boolean> => {
         try {
@@ -138,7 +147,7 @@ export function useWallets(): UseWalletsResult {
             return transactions.length > 0;
         } catch (err) {
             console.error('Failed to check wallet transactions:', err);
-            return false;
+            return true;
         }
     }, [transactionRepo]);
 
@@ -164,15 +173,25 @@ export function useWallets(): UseWalletsResult {
 
     /**
      * Transfer money between two wallets (delegates to use case)
+     *
+     * `options` carries the date and note the user entered; without them the
+     * use case records the present instant and the fixed notes.
      */
     const transferBetweenWallets = useCallback(async (
         fromId: string,
         toId: string,
-        amount: number
+        amount: number,
+        options?: TransferOptions,
     ): Promise<void> => {
         try {
             const deps = getUseCaseDeps();
-            await transferFundsUC(deps, { fromWalletId: fromId, toWalletId: toId, amount });
+            await transferFundsUC(deps, {
+                fromWalletId: fromId,
+                toWalletId: toId,
+                amount,
+                date: options?.date,
+                note: options?.note,
+            });
 
             // Refresh local state
             await loadWallets();

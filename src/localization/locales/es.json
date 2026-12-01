@@ -58,21 +58,21 @@
   "insights": {
     "noIncomeSpending": "No se registraron ingresos; todo el gasto proviene de los ahorros.",
     "noIncomeNoExpense": "No se registraron ingresos ni gastos en este período.",
-    "spendingOverIncome": "Estás gastando un {{percent}}% más de lo que ganas.",
+    "spendingOverIncome": "Estás gastando {{percent}}% más de lo que ganas.",
     "savingsWeak": "Solo ahorras el {{percent}}% de tus ingresos; intenta llegar al 10%.",
     "savingsAcceptable": "Ahorras el {{percent}}% de tus ingresos, por un camino saludable.",
     "savingsStrong": "¡Muy bien! Ahorras el {{percent}}% de tus ingresos.",
     "invalidBudgetPeriod": "Período de presupuesto no válido.",
     "noBudgetWithSpending": "No hay presupuesto establecido, pero tienes gastos registrados.",
     "noBudgetSet": "No hay presupuesto establecido para este período.",
-    "spendingAhead": "El gasto va un {{percent}}% por delante del ritmo del presupuesto.",
+    "spendingAhead": "El gasto va {{percent}}% por delante del ritmo del presupuesto.",
     "spendingOnTrack": "El gasto va acorde con el ritmo de tu presupuesto.",
     "firstTrackedMonth": "No hubo gastos el mes pasado; este es tu primer mes registrado.",
     "noSpendingEither": "No se registraron gastos en ninguno de los dos meses.",
     "spendingStable": "El gasto es más o menos igual que el mes pasado.",
     "spendingIncreased": "El gasto aumentó un {{percent}}% en comparación con el mes pasado.",
     "spendingDecreased": "El gasto disminuyó un {{percent}}% en comparación con el mes pasado.",
-    "categoryRisk": "{{category}} representa el {{percent}}% de tu gasto.",
+    "categoryRisk": "{{category}} representa {{percent}}% de tu gasto.",
     "recurringRulesNotRunning": "Algunas reglas recurrentes no se están ejecutando. Abre Transacciones recurrentes para ver por qué."
   },
   "reports": {
@@ -114,6 +114,10 @@
     "title": "Transacciones",
     "add": "Añadir",
     "searchPlaceholder": "Buscar transacciones...",
+    "transferNote": {
+      "to": "Transferencia a",
+      "from": "Transferencia de"
+    },
     "filterAll": "Todas",
     "filterIncome": "Ingresos",
     "filterExpense": "Gastos",
@@ -338,7 +342,12 @@
       {
         "id": "set-budget",
         "question": "¿Cómo funcionan los presupuestos?",
-        "answer": "Los presupuestos se establecen por categoría y por mes. Ve a la pestaña Panel y toca «Crear un presupuesto» en la sección Presupuesto mensual. Verás una barra de progreso que muestra cuánto has usado de cada presupuesto."
+        "answer": "Los presupuestos se establecen por categoría y por mes. El mes empieza el día elegido en Configuración > El mes empieza el. Ve a la pestaña Panel y toca «Crear un presupuesto» en la sección Presupuesto mensual. Verás una barra de progreso que muestra cuánto has usado de cada presupuesto."
+      },
+      {
+        "id": "month-start",
+        "question": "¿Cómo hago que mi mes empiece el día de cobro?",
+        "answer": "Ve a Configuración > El mes empieza el, y elige el primer día en que puede llegar tu salario. Por ejemplo, si tu salario llega entre el día 20 y el día 8 del mes siguiente, elige el día 20: cada mes va entonces del día 20 al 19, y el panel, los presupuestos y los informes lo siguen. Las fechas de tus transacciones y reglas recurrentes no cambian; solo cambia el mes en el que se cuentan."
       },
       {
         "id": "backup-data",
@@ -390,6 +399,7 @@
       "appSettings": "Ajustes de la app",
       "dataManagement": "Gestión de datos",
       "regional": "Regional",
+      "budget": "Presupuesto",
       "support": "Soporte"
     },
     "currency": "Moneda",
@@ -417,10 +427,14 @@
     "helpFaq": "Ayuda y FAQ",
     "aboutValto": "Acerca de Valto",
     "dateFormat": "Formato de fecha",
-    "firstDayOfWeek": "Primer día de la semana",
     "decimalSeparator": "Separador decimal",
-    "monday": "Lunes",
-    "sunday": "Domingo",
+    "monthStartDay": "El mes empieza el",
+    "monthStartDayValue": "Día {{day}}",
+    "monthStartDayHelper": "Elige el primer día en que puede llegar tu salario. El panel, los presupuestos y los informes siguen este día.",
+    "monthStartDayShortMonths": "En los meses más cortos, tu mes empieza el último día.",
+    "monthStartDayConfirm": "Tus meses se reagruparán a partir del día {{day}}. Los presupuestos conservan su mes.",
+    "monthStartDayBudgetsPrevious": "Tus presupuestos de «{{period}}» se quedan en el periodo anterior. Crea presupuestos para el nuevo periodo.",
+    "monthStartDayBudgetsNext": "Tus presupuestos de «{{period}}» pasan al periodo siguiente. Revisa los presupuestos del periodo actual.",
     "dot": "Punto (1,000.00)",
     "comma": "Coma (1.000,00)",
     "space": "Espacio (1\u00a0000,00)"
@@ -506,7 +520,9 @@
     "back": "Atrás",
     "somethingWentWrong": "Algo salió mal",
     "fatalError": "La app encontró un error inesperado. Puedes intentar recargar para continuar.",
-    "reloadApp": "Recargar app"
+    "reloadApp": "Recargar app",
+    "percentOver": "más de {{limit}}",
+    "percentBelow": "menos de {{limit}}"
   },
   "recurring": {
     "title": "Transacciones recurrentes",
@@ -728,5 +744,24 @@
     "cancel": "Cancelar",
     "resetFailedTitle": "Error al restablecer",
     "resetFailedMessage": "No se pudieron restablecer los datos. Inténtalo de nuevo."
+  },
+  "period": {
+    "shortMonths": {
+      "jan": "ene",
+      "feb": "feb",
+      "mar": "mar",
+      "apr": "abr",
+      "may": "may",
+      "jun": "jun",
+      "jul": "jul",
+      "aug": "ago",
+      "sep": "sept",
+      "oct": "oct",
+      "nov": "nov",
+      "dec": "dic"
+    },
+    "dayMonth": "{{day}} {{month}}",
+    "range": "{{start}} - {{end}} {{year}}",
+    "rangeAcrossYears": "{{start}} {{startYear}} - {{end}} {{endYear}}"
   }
 }

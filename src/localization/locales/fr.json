@@ -114,6 +114,10 @@
     "title": "Transactions",
     "add": "Ajouter",
     "searchPlaceholder": "Rechercher des transactions...",
+    "transferNote": {
+      "to": "Transfert vers",
+      "from": "Transfert depuis"
+    },
     "filterAll": "Tout",
     "filterIncome": "Revenus",
     "filterExpense": "Dépenses",
@@ -338,7 +342,12 @@
       {
         "id": "set-budget",
         "question": "Comment fonctionnent les budgets ?",
-        "answer": "Les budgets sont définis par catégorie et par mois. Allez dans l'onglet Accueil et appuyez sur « Créer un budget » dans la section Budget mensuel. Vous verrez une barre de progression indiquant la part de chaque budget utilisée."
+        "answer": "Les budgets sont définis par catégorie et par mois. Le mois commence le jour choisi dans Paramètres > Le mois commence le. Allez dans l'onglet Accueil et appuyez sur « Créer un budget » dans la section Budget mensuel. Vous verrez une barre de progression indiquant la part de chaque budget utilisée."
+      },
+      {
+        "id": "month-start",
+        "question": "Comment faire commencer mon mois le jour de ma paie ?",
+        "answer": "Allez dans Paramètres > Le mois commence le, et choisissez le premier jour où votre salaire peut arriver. Par exemple, si votre salaire arrive entre le 20 et le 8 du mois suivant, choisissez le jour 20 : chaque mois va alors du 20 au 19, et l'accueil, les budgets et les rapports le suivent. Les dates de vos transactions et de vos règles récurrentes ne changent pas ; seul change le mois dans lequel elles sont comptées."
       },
       {
         "id": "backup-data",
@@ -390,6 +399,7 @@
       "appSettings": "Paramètres de l'application",
       "dataManagement": "Gestion des données",
       "regional": "Régional",
+      "budget": "Budget",
       "support": "Support"
     },
     "currency": "Devise",
@@ -417,10 +427,14 @@
     "helpFaq": "Aide et FAQ",
     "aboutValto": "À propos de Valto",
     "dateFormat": "Format de date",
-    "firstDayOfWeek": "Premier jour de la semaine",
     "decimalSeparator": "Séparateur décimal",
-    "monday": "Lundi",
-    "sunday": "Dimanche",
+    "monthStartDay": "Le mois commence le",
+    "monthStartDayValue": "Jour {{day}}",
+    "monthStartDayHelper": "Choisissez le premier jour où votre salaire peut arriver. L'accueil, les budgets et les rapports suivent ce jour.",
+    "monthStartDayShortMonths": "Dans les mois plus courts, votre mois commence le dernier jour.",
+    "monthStartDayConfirm": "Vos mois seront regroupés à partir du jour {{day}}. Les budgets gardent leur mois.",
+    "monthStartDayBudgetsPrevious": "Vos budgets de « {{period}} » restent dans la période précédente. Créez des budgets pour la nouvelle période.",
+    "monthStartDayBudgetsNext": "Vos budgets de « {{period}} » passent à la période suivante. Vérifiez les budgets de la période en cours.",
     "dot": "Point (1,000.00)",
     "comma": "Virgule (1.000,00)",
     "space": "Espace (1\u00a0000,00)"
@@ -506,7 +520,9 @@
     "back": "Retour",
     "somethingWentWrong": "Something went wrong",
     "fatalError": "The app encountered an unexpected error. You can try reloading to continue.",
-    "reloadApp": "Reload App"
+    "reloadApp": "Relancer l'application",
+    "percentOver": "plus de {{limit}}",
+    "percentBelow": "moins de {{limit}}"
   },
   "recurring": {
     "title": "Transactions récurrentes",
@@ -728,5 +744,24 @@
     "cancel": "Annuler",
     "resetFailedTitle": "Échec de la réinitialisation",
     "resetFailedMessage": "Impossible de réinitialiser les données. Veuillez réessayer."
+  },
+  "period": {
+    "shortMonths": {
+      "jan": "janv.",
+      "feb": "févr.",
+      "mar": "mars",
+      "apr": "avr.",
+      "may": "mai",
+      "jun": "juin",
+      "jul": "juil.",
+      "aug": "août",
+      "sep": "sept.",
+      "oct": "oct.",
+      "nov": "nov.",
+      "dec": "déc."
+    },
+    "dayMonth": "{{day}} {{month}}",
+    "range": "{{start}} - {{end}} {{year}}",
+    "rangeAcrossYears": "{{start}} {{startYear}} - {{end}} {{endYear}}"
   }
 }
